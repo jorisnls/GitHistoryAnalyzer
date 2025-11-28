@@ -1,0 +1,390 @@
+[
+  {
+    "commit": "6a519bbea6b4f958e6261fcf07ea8e8aaa235810",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:18:10 2025",
+    "message": "Merge: e073166 7308437",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of a project. The purpose of merging them is to bring together improvements and updates made by different contributors, ensuring that everyone is working with the latest version of the project."
+  },
+  {
+    "commit": "730843785760f7c6efebd2d370eb5f843642a8a7",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:17:36 2025",
+    "message": "Add unit tests for calculator functions",
+    "files_changed": [
+      {
+        "file": "test_calculator.py",
+        "diff": "diff --git a/test_calculator.py b/test_calculator.py\nnew file mode 100644\nindex 0000000..e1b9177\n--- /dev/null\n+++ b/test_calculator.py\n@@ -0,0 +1,31 @@\n+import unittest\n+from calculator import Calculator\n+\n+class TestCalculator(unittest.TestCase):\n+    def setUp(self):\n+        self.calc = Calculator()\n+\n+    def test_add(self):\n+        self.assertEqual(self.calc.add(2, 3), 5)\n+\n+    def test_subtract(self):\n+        self.assertEqual(self.calc.subtract(10, 4), 6)\n+\n+    def test_multiply(self):\n+        self.assertEqual(self.calc.multiply(3, 7), 21)\n+\n+    def test_divide(self):\n+        self.assertEqual(self.calc.divide(10, 2), 5)\n+        with self.assertRaises(ValueError):\n+            self.calc.divide(5, 0)\n+\n+    def test_power(self):\n+        self.assertEqual(self.calc.power(2, 3), 8)\n+\n+    def test_sqrt(self):\n+        self.assertEqual(self.calc.sqrt(9), 3)\n+        with self.assertRaises(ValueError):\n+            self.calc.sqrt(-1)\n+\n+if __name__ == '__main__':\n+    unittest.main()\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "test_calculator.py",
+              "status": "added",
+              "language": "python",
+              "summary": "Added unit tests for the Calculator class, covering addition, subtraction, multiplication, division, power, and square root operations."
+            }
+          ],
+          "overall_summary": "Introduced a new file containing unit tests for the Calculator class."
+        }
+      }
+    ],
+    "summary": "This update introduces tests for the calculator functions to ensure they work correctly. The purpose of these tests is to catch any mistakes or issues early, making the calculator more reliable for users."
+  },
+  {
+    "commit": "e0731669771583631351f5521741bc1a5863145d",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:16:54 2025",
+    "message": "Merge: 7c78403 c9cabc0",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes made to the project. The purpose of merging is to bring together improvements or fixes from different contributors, ensuring that everyone\u2019s work is included and the project stays up-to-date."
+  },
+  {
+    "commit": "c9cabc0874e40e44b0e7bd83e8161d98c960639d",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:16:25 2025",
+    "message": "Add helper function for logging calculations",
+    "files_changed": [
+      {
+        "file": "utils.py",
+        "diff": "diff --git a/utils.py b/utils.py\nnew file mode 100644\nindex 0000000..588afa9\n--- /dev/null\n+++ b/utils.py\n@@ -0,0 +1,5 @@\n+def log_operation(op_name, a, b=None):\n+    if b is not None:\n+        print(f\"Performing {op_name} on {a} and {b}\")\n+    else:\n+        print(f\"Performing {op_name} on {a}\")\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "utils.py",
+              "status": "added",
+              "language": "python",
+              "summary": "Added a function to log operations with one or two operands."
+            }
+          ],
+          "overall_summary": "Introduced a new utility function for logging operations."
+        }
+      }
+    ],
+    "summary": "This change introduces a new tool that helps keep track of calculations made in the program. The purpose of this addition is to make it easier to see and understand how the calculations are performed, which can help with troubleshooting and improving the program in the future."
+  },
+  {
+    "commit": "7c784032f735134c27432405ed0d9a92d5a8049a",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:15:14 2025",
+    "message": "Merge: 62d40ad fed4b4a",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of the project. The purpose of merging them is to bring together improvements and updates, ensuring that everything works smoothly together. This helps keep the project organized and up-to-date."
+  },
+  {
+    "commit": "fed4b4aecf61fbce02cd988db764c0fc7dc094f1",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:14:50 2025",
+    "message": "Add basic requirements.txt for project setup",
+    "files_changed": [
+      {
+        "file": "requirements.txt",
+        "diff": "diff --git a/requirements.txt b/requirements.txt\nnew file mode 100644\nindex 0000000..5a91339\n--- /dev/null\n+++ b/requirements.txt\n@@ -0,0 +1,2 @@\n+# Requirements\n+# No external packages required for core functionality\n",
+        "diff_summary": {
+          "change_type": "mixed",
+          "files": [
+            {
+              "path": "requirements.txt",
+              "status": "added",
+              "language": "plaintext",
+              "summary": "Created a new requirements file with a header and a note about external packages."
+            }
+          ],
+          "overall_summary": "Added a new requirements file indicating no external packages are needed for core functionality."
+        }
+      }
+    ],
+    "summary": "This update includes a new file called \"requirements.txt\" that lists the essential tools and libraries needed to set up the project. The purpose of this change is to make it easier for anyone who wants to work on the project by clearly outlining what they need to install first."
+  },
+  {
+    "commit": "62d40ad987e66872b50f53c88be71ae2d30fa30c",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:13:51 2025",
+    "message": "Merge: 629a7d1 0af41ab",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of a project. The purpose of this merge is to bring together improvements and updates made by different team members, ensuring that everyone\u2019s work is included and the project stays up-to-date."
+  },
+  {
+    "commit": "0af41ab3317ac831a1755ee5d8db6a5ec7274ec3",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:13:22 2025",
+    "message": "Add square root function with error handling for negative numbers",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nindex 326c5aa..f25e5db 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -18,3 +18,8 @@ class Calculator:\n \n     def power(self, a, b):\n         return a ** b\n+\n+    def sqrt(self, a):\n+        if a < 0:\n+            raise ValueError(\"Cannot take square root of a negative number.\")\n+        return math.sqrt(a)\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "modified",
+              "language": "python",
+              "summary": "Added a method to calculate the square root, including error handling for negative inputs."
+            }
+          ],
+          "overall_summary": "Enhanced the Calculator class by adding a square root method with input validation."
+        }
+      }
+    ],
+    "summary": "This update introduces a new feature that calculates the square root of a number. It also includes a safety measure to handle situations where someone tries to find the square root of a negative number, which isn't possible. This change ensures the program works correctly and prevents errors when users input invalid numbers."
+  },
+  {
+    "commit": "629a7d189fd4b1031e6e03b54cd3ecf6c1b5109b",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:12:30 2025",
+    "message": "Merge: 8ecd4f6 a429f16",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of a project. The purpose of merging them is to bring together improvements and updates made by different contributors, ensuring that everyone\u2019s work is included and the project stays up-to-date."
+  },
+  {
+    "commit": "a429f1614f5b7f3c4f3b1e051fb1f05d9d5d69cc",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:12:00 2025",
+    "message": "Add power function for exponentiation",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nindex 7715597..326c5aa 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -15,3 +15,6 @@ class Calculator:\n             if b == 0:\n                 raise ValueError(\"Cannot divide by zero.\")\n             return a / b\n+\n+    def power(self, a, b):\n+        return a ** b\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "modified",
+              "language": "python",
+              "summary": "Added a new method 'power' to calculate the power of a number."
+            }
+          ],
+          "overall_summary": "Introduced a 'power' method in the Calculator class."
+        }
+      }
+    ],
+    "summary": "This change introduces a new feature that allows users to calculate the power of a number, meaning they can raise a number to a certain exponent. This is useful for performing mathematical operations more easily and efficiently. The addition of this function helps improve the overall functionality of the program."
+  },
+  {
+    "commit": "8ecd4f6f898a3994411af0f7ae1f05fcb481013b",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:11:00 2025",
+    "message": "Merge: 7c3e4f0 52ef364",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of the project. The purpose of this merge is to bring together updates and improvements made by different contributors, ensuring that everyone\u2019s work is included and the project stays up-to-date."
+  },
+  {
+    "commit": "52ef364bacf7c2509e5bdc2acc173f704dd477d2",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:10:31 2025",
+    "message": "Add division function with zero-division handling",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nindex 73581b7..7715597 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -10,3 +10,8 @@ class Calculator:\n \n     def multiply(self, a, b):\n             return a * b\n+        \n+    def divide(self, a, b):\n+            if b == 0:\n+                raise ValueError(\"Cannot divide by zero.\")\n+            return a / b\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "modified",
+              "language": "python",
+              "summary": "Added a divide method to the Calculator class that handles division and raises an error for division by zero."
+            }
+          ],
+          "overall_summary": "Enhanced the Calculator class by adding a division method with error handling."
+        }
+      }
+    ],
+    "summary": "This update introduces a new function that performs division, which means it can divide one number by another. Importantly, it also includes a safety feature that prevents errors when someone tries to divide by zero, ensuring the program runs smoothly without crashing. This change makes the tool more reliable and user-friendly."
+  },
+  {
+    "commit": "7c3e4f01a783e0ae2d68b94c4666304833363742",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:09:44 2025",
+    "message": "Merge: 327205f 470fd61",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of the project. The purpose of merging them is to bring together improvements and updates made by different contributors, ensuring that everyone is working with the latest version of the project. This helps keep the project organized and up-to-date."
+  },
+  {
+    "commit": "470fd61bf651b826da7b7646133afa9eaebc3063",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:09:16 2025",
+    "message": "Add multiplication function",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nindex 2f3d79b..73581b7 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -7,3 +7,6 @@ class Calculator:\n \n     def subtract(self, a, b):\n         return a - b\n+\n+    def multiply(self, a, b):\n+            return a * b\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "modified",
+              "language": "python",
+              "summary": "Added a multiply method to the Calculator class."
+            }
+          ],
+          "overall_summary": "Enhanced the Calculator class by adding a multiplication method."
+        }
+      }
+    ],
+    "summary": "This update introduces a new feature that allows users to multiply numbers together. The purpose of this change is to make it easier for users to perform multiplication calculations within the application."
+  },
+  {
+    "commit": "327205f789a8619e8c3af8f2fcab71ea4f96bbc1",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:08:10 2025",
+    "message": "Merge: 1ef0b17 f582ae8",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of a project. The purpose of merging them is to bring together improvements and updates made by different contributors, ensuring that everyone is working with the latest version of the project."
+  },
+  {
+    "commit": "f582ae80845c7038f1c8286dc8c9a9ea78a5d347",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:07:38 2025",
+    "message": "Add subtraction function",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nindex fa57513..2f3d79b 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -4,3 +4,6 @@ class Calculator:\n \n     def add(self, a, b):\n         return a + b\n+\n+    def subtract(self, a, b):\n+        return a - b\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "modified",
+              "language": "python",
+              "summary": "Added a new method 'subtract' to the Calculator class."
+            }
+          ],
+          "overall_summary": "Enhanced the Calculator class by adding a subtraction method."
+        }
+      }
+    ],
+    "summary": "This update introduces a new feature that allows users to subtract one number from another. The purpose of this change is to enhance the tool's capabilities, making it more useful for calculations."
+  },
+  {
+    "commit": "1ef0b1760b94da80782800a0046baad436a66688",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:06:34 2025",
+    "message": "Merge: bd82204 e044309",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes made to the project. The purpose of merging them is to bring together improvements and updates from different contributors, ensuring that everyone is working with the latest version of the project. This helps keep the project organized and up-to-date."
+  },
+  {
+    "commit": "e044309838e1ac7876b168fac82055d76631652d",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:06:01 2025",
+    "message": "Add addition function",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nindex 0502863..fa57513 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -1,3 +1,6 @@\n class Calculator:\n     def __init__(self):\n         pass\n+\n+    def add(self, a, b):\n+        return a + b\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "modified",
+              "language": "python",
+              "summary": "Added an 'add' method to the Calculator class that returns the sum of two numbers."
+            }
+          ],
+          "overall_summary": "Enhanced the Calculator class by adding a method for addition."
+        }
+      }
+    ],
+    "summary": "This change introduces a new feature that allows the program to perform addition, which means it can now add two numbers together. The purpose of this update is to enhance the program's capabilities, making it more useful for users who need to calculate sums."
+  },
+  {
+    "commit": "bd822046e423c139d1c0f9dfd883912ac0cb08d3",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 17:05:03 2025",
+    "message": "Merge: 8f749f7 b8aa10b",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of a project. The purpose of merging them is to bring together improvements and updates made by different contributors, ensuring that everyone\u2019s work is included and the project stays up-to-date."
+  },
+  {
+    "commit": "b8aa10b48e23a27ca9e38e6d5d3cdfbe60db664b",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:04:28 2025",
+    "message": "Initial commit with basic calculator structure",
+    "files_changed": [
+      {
+        "file": "calculator.py",
+        "diff": "diff --git a/calculator.py b/calculator.py\nnew file mode 100644\nindex 0000000..0502863\n--- /dev/null\n+++ b/calculator.py\n@@ -0,0 +1,3 @@\n+class Calculator:\n+    def __init__(self):\n+        pass\n",
+        "diff_summary": {
+          "change_type": "code",
+          "files": [
+            {
+              "path": "calculator.py",
+              "status": "added",
+              "language": "python",
+              "summary": "Created a new Calculator class with an empty constructor."
+            }
+          ],
+          "overall_summary": "Added a new Python file for a Calculator class."
+        }
+      }
+    ],
+    "summary": "This commit marks the very first version of a project that creates a basic calculator. It sets up the foundational framework needed for the calculator to function, laying the groundwork for future features and improvements. Essentially, it's the starting point for building a tool that can perform calculations."
+  },
+  {
+    "commit": "8f749f73f3f02264259464aee4d6bb8af10bd395",
+    "author": "skleinke <145762632+skleinke@users.noreply.github.com>",
+    "date": "Wed Apr 23 17:02:24 2025",
+    "message": "Merge: 9ddc9c5 722534a",
+    "files_changed": [],
+    "summary": "This commit combines two sets of changes from different parts of the project. The purpose of this merge is to bring together improvements and updates made by different contributors, ensuring that everyone\u2019s work is included and the project stays up-to-date."
+  },
+  {
+    "commit": "722534abafa518f99130c82182888f5e80e97e1e",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 16:56:57 2025",
+    "message": "Edit Readme - Project Description",
+    "files_changed": [
+      {
+        "file": "README.md",
+        "diff": "diff --git a/README.md b/README.md\nindex 310d18a..7c2a8ab 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,2 +1,4 @@\n # ChefTreffHackFIChallenge\n-ChefTreffHackFIChallenge\n+## Python Calculator\n+\n+A simple calculator implemented in Python with basic arithmetic operations and error handling.\n",
+        "diff_summary": {
+          "change_type": "mixed",
+          "files": [
+            {
+              "path": "README.md",
+              "status": "modified",
+              "language": "markdown",
+              "summary": "Updated the title and added a description for a Python calculator."
+            }
+          ],
+          "overall_summary": "Modified the README to include a new title and a description of a Python calculator."
+        }
+      }
+    ],
+    "summary": "The project description in the Readme file has been updated to provide clearer information about what the project is and what it does. This change was made to help users better understand the purpose of the project and how to use it effectively."
+  },
+  {
+    "commit": "9ddc9c53f510b0dce2ec4ad4a0e4c20987e33736",
+    "author": "Christian Werner <christian.wnr@gmail.com>",
+    "date": "Wed Apr 23 16:52:32 2025",
+    "message": "Initial commit",
+    "files_changed": [
+      {
+        "file": "README.md",
+        "diff": "diff --git a/README.md b/README.md\nnew file mode 100644\nindex 0000000..310d18a\n--- /dev/null\n+++ b/README.md\n@@ -0,0 +1,2 @@\n+# ChefTreffHackFIChallenge\n+ChefTreffHackFIChallenge",
+        "diff_summary": {
+          "change_type": "mixed",
+          "files": [
+            {
+              "path": "README.md",
+              "status": "added",
+              "language": "markdown",
+              "summary": "Created a new README file with the title 'ChefTreffHackFIChallenge'."
+            }
+          ],
+          "overall_summary": "Added a new README file for the ChefTreffHackFIChallenge project."
+        }
+      }
+    ],
+    "summary": "This is the very first update made to the project. It sets up the basic structure and files needed to start building the application. Essentially, it's laying the groundwork for everything that will come next."
+  }
+]

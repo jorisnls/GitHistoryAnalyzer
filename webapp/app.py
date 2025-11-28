@@ -1,22 +1,27 @@
 import os
+import json
+from pathlib import Path
 import streamlit as st
-import google.generativeai as genai
+from openai import OpenAI
 from src.utils import load_commit_data, format_commit_data, format_git_time
 
 from src.sanity_checks import define_processing_mode
+
 # Set page configuration
 st.set_page_config(page_title="Git Repo AI Assistant", layout="wide")
 
-# --- CONFIGURATION ---
-# Configure the Gemini API key
-API_KEY = st.secrets.get("GEMINI_API_KEY", None)
-if not API_KEY:
-    st.error("Gemini API key not found. Please set GEMINI_API_KEY in Streamlit secrets.")
-    st.stop()
-genai.configure(api_key=API_KEY)
+APP_DIR = Path(__file__).resolve().parent
+PROMPTS_DIR = APP_DIR / "prompts"
+DATA_DIR = APP_DIR / "data"
 
-GEMINI_MODEL = "gemini-1.5-flash"
-model = genai.GenerativeModel(GEMINI_MODEL)
+# --- CONFIGURATION ---
+API_KEY = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
+if not API_KEY:
+    st.error("OpenAI API key not found. Please set OPENAI_API_KEY in Streamlit secrets or environment.")
+    st.stop()
+
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+client = OpenAI(api_key=API_KEY)
 
 # --- STREAMLIT UI SETUP ---
 st.title("📘 Git Repository Chatbot")
@@ -27,13 +32,11 @@ st.sidebar.title("💬 AI Git Assistant")
 
 # Home page chat functionality
 repo_name = st.sidebar.text_input("Repository name", value="ChefTreffHackFIChallenge")
-#question = st.text_input("Ask a question", placeholder="e.g., What changed recently?")
-#ask_button = st.sidebar.button("Ask")
-json_path = f"data/{repo_name}_commit_DB.json"
+json_path = DATA_DIR / f"{repo_name}_commit_DB.json"
 
 # Load commit data (cached)
 try:
-    commit_data = load_commit_data(json_path)
+    commit_data = load_commit_data(str(json_path))
 except FileNotFoundError:
     st.error(f"File not found: {json_path}")
     st.write(f"Current working directory: {os.getcwd()}")
@@ -58,20 +61,31 @@ if data_processing_mode == 'Prefilter':
     commit_data = commit_data[:2000]
 
 #######
-# Initialize Gemini chat model
-chat = model.start_chat()
-with open('prompts/read_git_summaries_init_llm', 'r') as f:
-    init_prompt = f.read()
-    init_response = chat.send_message(init_prompt)
-    if data_processing_mode == 'Full':
-        response = chat.send_message(f"{commit_data}\n")
-    else:
+def build_context_blob(commits, mode):
+    if mode == 'Full':
         try:
-            prompt_commit_data = (f"{format_commit_data(commit_data)}\n\n")
-            response = chat.send_message(prompt_commit_data)
-        except:
-            prompt_commit_data = (f"Commit history is too large, here are only the latest commits.\n {format_commit_data(commit_data)[:1000000]}\n\n")
-            response = chat.send_message(prompt_commit_data)
+            return json.dumps(commits)
+        except (TypeError, ValueError):
+            return str(commits)
+    try:
+        return f"{format_commit_data(commits)}\n\n"
+    except Exception:
+        fallback = format_commit_data(commits)[:1000000]
+        return f"Commit history is too large, here are only the latest commits.\n {fallback}\n\n"
+
+prompt_path = PROMPTS_DIR / 'read_git_summaries_init_llm'
+if not prompt_path.exists():
+    st.error(f"Prompt file not found: {prompt_path}")
+    st.stop()
+
+with open(prompt_path, 'r') as f:
+    init_prompt = f.read()
+
+context_blob = build_context_blob(commit_data, data_processing_mode)
+base_messages = [
+    {"role": "system", "content": init_prompt},
+    {"role": "user", "content": context_blob}
+]
 
 with st.form(key="question_form", clear_on_submit=True):
     question = st.text_input("Ask a question", placeholder="e.g., What changed recently?")
@@ -84,23 +98,24 @@ with st.form(key="question_form", clear_on_submit=True):
 # Then replace your if statement with this:
 if submit_button and question:
     with st.spinner("Thinking..."):
-        # Your existing code for processing the question
         prompt = (
-            #f"{format_commit_data(commit_data)}\n\n"
             f"User question: {question}\n"
-            f"Only answer based on the commit summaries and metadata. Use commonly known language understandable by non-technical stakeholders"
+            f"Only answer based on the commit summaries and metadata. Use commonly known language understandable by non-technical stakeholders."
         )
+        messages = base_messages + [{"role": "user", "content": prompt}]
         try:
-            response = chat.send_message(prompt)
-        except:
-            prompt = (
-                #f"{format_commit_data(commit_data)[:1500000]}\n\n"
-                f"User question: {question}\n"
-                f"Only answer based on the commit summaries and metadata. Use commonly known language understandable by non-technical stakeholders. You have only the very latest commits, not the whole repo."
+            response = client.chat.completions.create(
+                model=OPENAI_MODEL,
+                messages=messages,
+                temperature=0.2,
             )
-            response = chat.send_message(prompt)
+            answer = response.choices[0].message.content
+        except Exception as e:
+            st.error(f"OpenAI request failed: {e}")
+            answer = None
 
-    st.success("AI Response")
-    st.write(response.text)
+    if answer:
+        st.success("AI Response")
+        st.write(answer)
 else:
     st.info("Ask me anything about this Git repository")

@@ -1,12 +1,18 @@
-import google.generativeai as genai
+import os
 import json
 import streamlit as st
+from openai import OpenAI
 
-GEMINI_MODEL = "gemini-1.5-flash"
-model = genai.GenerativeModel(GEMINI_MODEL)
+OPENAI_API_KEY = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
+if not OPENAI_API_KEY:
+    st.error("OPENAI_API_KEY is not configured. Set it in Streamlit secrets or env.")
+    raise RuntimeError("Missing OPENAI_API_KEY")
+
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+client = OpenAI(api_key=OPENAI_API_KEY)
 
 def _summarize_commit(commit_info, target_language="English"):
-    """Summarizes a commit using the Gemini model and translates if needed."""
+    """Summarizes a commit using the OpenAI model and translates if needed."""
     author_info = commit_info.get('author', {})
     commit_message = commit_info.get('message', 'N/A')
     author = commit_info.get('name', 'N/A')
@@ -25,17 +31,20 @@ Date: {date_str}
     if target_language != "English": prompt += f"\n\nPlease provide the summary exclusively in {target_language}."
     else: prompt += f"\n\nPlease provide the summary in English."
     try:
-        response = model.generate_content(prompt)
-        if response.parts: return response.text
-        elif hasattr(response, 'prompt_feedback') and response.prompt_feedback.block_reason:
-             reason = response.prompt_feedback.block_reason.name.replace("_", " ").lower()
-             return f"Could not generate summary for {sha[:7]}. Blocked due to {reason} content."
-        else: return f"Could not generate summary for {sha[:7]}. Empty/invalid response from AI."
+        response = client.chat.completions.create(
+            model=OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": "Summarize Git commits for non-technical readers."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.2,
+        )
+        return response.choices[0].message.content
     except Exception as e: return f"Error generating summary for {sha[:7]}: {e}"
 
 
 def _summarize_commit_message(commit_message, commit_hash='', target_language="English"):
-    """Summarizes a commit using the Gemini model and translates if needed."""
+    """Summarizes a commit using the OpenAI model and translates if needed."""
     prompt = f"""
 You are an expert AI assistant specializing in code analysis.
 Analyze and summarize the following Git commit in **simple, non-technical language**.
@@ -46,16 +55,19 @@ Commit Message: {commit_message}
     if target_language != "English": prompt += f"\n\nPlease provide the summary exclusively in {target_language}."
     else: prompt += f"\n\nPlease provide the summary in English."
     try:
-        response = model.generate_content(prompt)
-        if response.parts: return response.text
-        elif hasattr(response, 'prompt_feedback') and response.prompt_feedback.block_reason:
-             reason = response.prompt_feedback.block_reason.name.replace("_", " ").lower()
-             return f"Could not generate summary for {commit_hash}. Blocked due to {reason} content."
-        else: return f"Could not generate summary for {commit_hash}. Empty/invalid response from AI."
+        response = client.chat.completions.create(
+            model=OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": "Summarize Git commits for non-technical readers."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.2,
+        )
+        return response.choices[0].message.content
     except Exception as e: return f"Error generating summary for {commit_hash}: {e}"
 
 def _summarize_difference(difference_string, target_language="English"):
-    """Summarizes a difference data."""
+    """Summarizes diff data via OpenAI."""
     prompt = """
 You are an expert AI assistant specializing in code analysis. You will get a file of this format:
 
@@ -172,23 +184,18 @@ Summarize this difference message:
     if target_language != "English": prompt += f"\n\nPlease provide the summary exclusively in {target_language}."
     else: prompt += f"\n\nPlease provide the summary in English."
     try:
-        response = model.generate_content(prompt)
-        if response.parts:
-            llm_out = response.text
-            json_llm_out = llm_out.replace('```json', '').replace('```', '')
-            out_dict = json.loads(json_llm_out)
-            return out_dict
-        elif hasattr(response, 'prompt_feedback') and response.prompt_feedback.block_reason:
-             reason = response.prompt_feedback.block_reason.name.replace("_", " ").lower()
-             out_dict = {'change_type': 'mixed',
-                     'files': [{'path': '[NONE]',
-                       'status': '[NA]',
-                       'language': '[NA]',
-                       'summary': "[NA]"}],
-                     'overall_summary': reason}
-             return out_dict
-        else:
-            return f"Empty/invalid response from AI."
+        response = client.chat.completions.create(
+            model=OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": "Return JSON objects summarizing Git diffs."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.1,
+        )
+        llm_out = response.choices[0].message.content
+        json_llm_out = llm_out.replace('```json', '').replace('```', '')
+        out_dict = json.loads(json_llm_out)
+        return out_dict
     except Exception as e:
         return f"Error generating summary: {e}"
 

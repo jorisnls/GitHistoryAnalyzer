@@ -13,7 +13,7 @@ Explaining GIT history @ CheffTreffHackathon
    - Stores the messages and difference files along with their generated summarries as a local json database.
    - The length of history depends on the amount of tokens the LLM is able to process at once.
    - Simple, sleek UI (made with [Streamlit](https://streamlit.io/))
-   - AI base model: Only Gemini is supported.
+  - AI base model: Only OpenAI (GPT-4o family) is supported.
 
 
 ### Other branches

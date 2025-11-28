@@ -80,6 +80,10 @@ target/
 
 # Streamlit
 ../.streamlit
+.streamlit/secrets.toml
+
+# Generated data files
+webapp/data/
 
 # IPython
 profile_default/

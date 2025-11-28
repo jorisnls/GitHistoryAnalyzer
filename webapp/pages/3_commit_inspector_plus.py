@@ -1,6 +1,6 @@
 import streamlit as st
 import os
-import google.generativeai as genai
+from openai import OpenAI
 from datetime import datetime, date, timedelta, timezone
 import re
 import math
@@ -11,8 +11,8 @@ import numpy as np # Added for vector operations
 from scipy.spatial.distance import cosine # Added for similarity calculation
 
 # ---- CONFIG ----
-GENERATIVE_MODEL_NAME = "gemini-2.0-flash"
-EMBEDDING_MODEL_NAME = "models/text-embedding-004" # Or other available embedding model
+CHAT_MODEL_NAME = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+EMBEDDING_MODEL_NAME = os.getenv("OPENAI_EMBED_MODEL", "text-embedding-3-large") # Or other available embedding model
 MAX_HISTORY_TURNS = 5
 GLOBAL_MAX_HISTORY_TURNS = 8 # Allow slightly more history for global chat
 COMMITS_PER_PAGE = 30
@@ -28,15 +28,10 @@ SUPPORTED_LANGUAGES = {
 
 # ---- AUTH & MODEL INITIALIZATION ----
 try:
-    # Ensure you have the GEMINI_API_KEY in your Streamlit secrets
-    GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
-    if not GEMINI_API_KEY: raise ValueError("GEMINI_API_KEY missing.")
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel(GENERATIVE_MODEL_NAME)
-    # Initialize embedding client (implicitly handled by genai.embed_content)
-except KeyError as e:
-    st.error(f"Configuration Error: Secret key '{e}' not found in secrets.")
-    st.stop()
+    OPENAI_API_KEY = st.secrets.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY"))
+    if not OPENAI_API_KEY:
+        raise ValueError("OPENAI_API_KEY missing.")
+    client = OpenAI(api_key=OPENAI_API_KEY)
 except ValueError as e:
     st.error(f"Configuration Error: {e}")
     st.stop()
@@ -233,37 +228,37 @@ def get_commit_diff(_repo_path_str, commit_sha):
         st.error(traceback.format_exc()) # Log details
         return None, f"Unexpected error getting diff for {commit_sha[:7]}: {e}"
 
-# summarize_commit (remains the same)
+# summarize_commit (OpenAI-driven)
 @st.cache_data(ttl=3600)
 def summarize_commit(_commit_data_dict, target_language="English"):
-    """Summarizes a commit using the Gemini model and translates if needed."""
+    """Summarizes a commit using the OpenAI model and translates if needed."""
     if not _commit_data_dict or not isinstance(_commit_data_dict, dict):
          return f"Could not generate summary: Invalid commit data."
 
     sha = _commit_data_dict.get('sha', 'N/A')
-    prompt = f"""
-
-You are an expert AI assistant specializing in code analysis.
-Analyze and summarize the following Git commit in **simple, non-technical language**.
-Focus on the **what** and **why** of the change, understandable by someone with minimal programming background. Keep the summary concise (2-3 sentences).
-And skip standard leads of noun phrases like "This change..." or "This commit..." etc. leave them out .
-
+    user_prompt = f"""
 Commit SHA: {sha}
 Author: {_commit_data_dict.get('author_name', 'N/A')}
 Date: {_commit_data_dict.get('authored_datetime', 'N/A')}
 Commit Message:
 {_commit_data_dict.get('message', 'N/A')}
-Please provide the summary in {target_language}."""
+"""
+    system_prompt = (
+        "You are an expert AI assistant specializing in code analysis. "
+        "Summarize the commit in simple, non-technical language, focusing on the what and why "
+        "in 2-3 sentences. Avoid starters like 'This commit'. "
+        f"Respond in {target_language}."
+    )
     try:
-        response = model.generate_content(prompt)
-        # Check for valid response content
-        if response.parts:
-            return response.text.strip()
-        elif hasattr(response, 'prompt_feedback') and response.prompt_feedback.block_reason:
-             reason = response.prompt_feedback.block_reason.name.replace("_", " ").lower()
-             return f"Summary blocked for {sha[:7]} due to {reason} content."
-        else:
-             return f"Could not generate summary for {sha[:7]} (empty response)."
+        response = client.chat.completions.create(
+            model=CHAT_MODEL_NAME,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.2,
+        )
+        return response.choices[0].message.content.strip()
     except Exception as e:
         return f"Error generating summary for {sha[:7]}: {e}"
 
@@ -288,9 +283,9 @@ def format_chat_history(chat_history, max_turns=MAX_HISTORY_TURNS):
     if len(chat_history) > turns_to_include: formatted_history = "[...truncated history...]\n" + formatted_history
     return formatted_history.strip()
 
-# answer_question (for page view - remains the same)
+# answer_question (for page view - OpenAI)
 def answer_question(question, commit_context, chat_history_list, total_filtered_commits):
-    """Uses Gemini to answer a question based on the *current page's* commit context."""
+    """Uses OpenAI to answer a question based on the *current page's* commit context."""
     if not question: return "Please ask a question."
     if not commit_context or "Total commits matching filters: 0" in commit_context:
         return "Cannot answer: No commit data loaded."
@@ -309,10 +304,15 @@ User's Latest Question:
 ---
 Answer:"""
     try:
-        response = model.generate_content(prompt)
-        if response.parts: return response.text.strip()
-        elif hasattr(response, 'prompt_feedback') and response.prompt_feedback.block_reason: return f"Blocked due to {response.prompt_feedback.block_reason.name}."
-        else: return "Sorry, received an empty response from the AI."
+        response = client.chat.completions.create(
+            model=CHAT_MODEL_NAME,
+            messages=[
+                {"role": "system", "content": "Answer using only the provided commit context."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.3,
+        )
+        return response.choices[0].message.content.strip()
     except Exception as e: return f"Sorry, an error occurred: {e}"
 
 
@@ -339,17 +339,15 @@ def build_commit_index(_all_commits_list):
     errors = []
 
     # Batching requests to the embedding API for efficiency
-    batch_size = 100 # Gemini API batch limit is often 100
+    batch_size = 100
     for i in range(0, len(commit_texts), batch_size):
         batch = commit_texts[i:i+batch_size]
         try:
-            # Use task_type="RETRIEVAL_DOCUMENT" for indexing content
-            result = genai.embed_content(
+            result = client.embeddings.create(
                 model=EMBEDDING_MODEL_NAME,
-                content=batch,
-                task_type="RETRIEVAL_DOCUMENT"
+                input=batch,
             )
-            embeddings_list.extend(result['embedding'])
+            embeddings_list.extend([item.embedding for item in result.data])
         except Exception as e:
             errors.append(f"Error embedding batch starting at index {i}: {e}")
             # Add None placeholders for the failed batch size to keep indices aligned
@@ -377,13 +375,11 @@ def find_relevant_commits(query: str, embeddings_array: np.ndarray, index_to_sha
         return [], "Index not available."
 
     try:
-        # Embed the query - use RETRIEVAL_QUERY type
-        query_embedding_response = genai.embed_content(
+        query_embedding_response = client.embeddings.create(
             model=EMBEDDING_MODEL_NAME,
-            content=query,
-            task_type="RETRIEVAL_QUERY" # Important: Use query type here
+            input=query,
         )
-        query_embedding = np.array(query_embedding_response['embedding'])
+        query_embedding = np.array(query_embedding_response.data[0].embedding)
     except Exception as e:
         return [], f"Failed to embed query: {e}"
 
@@ -401,7 +397,7 @@ def find_relevant_commits(query: str, embeddings_array: np.ndarray, index_to_sha
     return relevant_commits_list, None
 
 def answer_global_question(question, relevant_commits, chat_history_list):
-    """Uses Gemini to answer a question based on specifically retrieved relevant commits."""
+    """Uses OpenAI to answer a question based on specifically retrieved relevant commits."""
     if not question:
         return "Please ask a question."
     if not relevant_commits:
@@ -433,14 +429,15 @@ User's Latest Question:
 Answer:"""
 
     try:
-        response = model.generate_content(prompt)
-        if response.parts:
-            return response.text.strip()
-        elif hasattr(response, 'prompt_feedback') and response.prompt_feedback.block_reason:
-             reason = response.prompt_feedback.block_reason.name.replace("_", " ").lower()
-             return f"Sorry, couldn't generate answer. Blocked due to {reason} content."
-        else:
-             return "Sorry, received an empty response from the AI."
+        response = client.chat.completions.create(
+            model=CHAT_MODEL_NAME,
+            messages=[
+                {"role": "system", "content": "Answer based solely on the provided commit data."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.3,
+        )
+        return response.choices[0].message.content.strip()
     except Exception as e:
         return f"Sorry, an error occurred generating the answer: {e}"
 
